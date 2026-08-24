@@ -132,11 +132,13 @@ if __name__ == '__main__':
         path = f"pred_e/{args.model}/"
     else:
         path = f"pred/{args.model}/"
-    all_files = os.listdir(path)
+    all_files = sorted(
+        entry.name
+        for entry in os.scandir(path)
+        if entry.is_file() and entry.name.endswith(".jsonl")
+    )
     print("Evaluating on:", all_files)
     for filename in all_files:
-        if not filename.endswith("jsonl"):
-            continue
         dataset = filename.split('.')[0]
         scores[dataset] = score_file(
             dataset, os.path.join(path, filename), extended=args.e
