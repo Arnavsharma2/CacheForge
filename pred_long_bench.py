@@ -232,22 +232,18 @@ if __name__ == '__main__':
     # we design specific prompt format and max generation length for each task, feel free to modify them to optimize model output
     dataset2prompt = json.load(open("config/dataset2prompt.json", "r"))
     dataset2maxlen = json.load(open("config/dataset2maxlen.json", "r"))
-    # predict on each dataset
-    if not os.path.exists("pred"):
-        os.makedirs("pred")
-    if not os.path.exists("pred_e"):
-        os.makedirs("pred_e")
+    output_root = "pred_e" if data_args.e else "pred"
+    run_name = (
+        f"{model_name}_{max_length}_{model_args.k_bits}bits_"
+        f"group{model_args.group_size}_residual{model_args.residual_length}"
+    )
+    output_dir = os.path.join(output_root, run_name)
+    os.makedirs(output_dir, exist_ok=True)
+
     for dataset in datasets:
-        if data_args.e:
-            data = load_dataset('THUDM/LongBench', f"{dataset}_e", split='test')
-            if not os.path.exists(f"pred_e/{model_name}_{max_length}_{model_args.k_bits}bits_group{model_args.group_size}_residual{model_args.residual_length}"):
-                os.makedirs(f"pred_e/{model_name}_{max_length}_{model_args.k_bits}bits_group{model_args.group_size}_residual{model_args.residual_length}")
-            out_path = f"pred_e/{model_name}_{max_length}_{model_args.k_bits}bits_group{model_args.group_size}_residual{model_args.residual_length}/{dataset}.jsonl"
-        else:
-            data = load_dataset('THUDM/LongBench', dataset, split='test')
-            if not os.path.exists(f"pred/{model_name}_{max_length}_{model_args.k_bits}bits_group{model_args.group_size}_residual{model_args.residual_length}"):
-                os.makedirs(f"pred/{model_name}_{max_length}_{model_args.k_bits}bits_group{model_args.group_size}_residual{model_args.residual_length}")
-            out_path = f"pred/{model_name}_{max_length}_{model_args.k_bits}bits_group{model_args.group_size}_residual{model_args.residual_length}/{dataset}.jsonl"
+        dataset_config = f"{dataset}_e" if data_args.e else dataset
+        data = load_dataset('THUDM/LongBench', dataset_config, split='test')
+        out_path = os.path.join(output_dir, f"{dataset}.jsonl")
         prompt_format = dataset2prompt[dataset]
         max_gen = dataset2maxlen[dataset]
         with open(out_path, "w", encoding="utf-8") as f:
