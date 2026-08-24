@@ -239,7 +239,7 @@ def triton_quantize_and_pack_along_last_dim(data: torch.Tensor, group_size: int,
 	data = data.view(-1, T)
 	feat_per_int = 32 // bit
 	packshape = (prod(shape[:-1]), shape[-1] // feat_per_int,)
-	code = torch.zeros(*packshape, device=data.device, dtype=torch.int32)
+	code = torch.empty(*packshape, device=data.device, dtype=torch.int32)
 	grid = lambda meta: (triton.cdiv(data.shape[0], BLOCK_SIZE_N), data.shape[1] // feat_per_int,)
 	with torch.cuda.device(data.device):
 		_pack_along_last_dim[grid](bit, data, code, data.shape[0], 
