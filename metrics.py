@@ -92,29 +92,24 @@ def code_sim_score(prediction, ground_truth, **kwargs):
     return (fuzz.ratio(prediction, ground_truth) / 100)
 
 def classification_score(prediction, ground_truth, **kwargs):
-    em_match_list = []
     all_classes = kwargs["all_classes"]
-    for class_name in all_classes:
-        if class_name in prediction:
-            em_match_list.append(class_name)
-    for match_term in em_match_list:
-        if match_term in ground_truth and match_term != ground_truth:
-            em_match_list.remove(match_term)
-    if em_match_list != 0:
-        if ground_truth in em_match_list:
-            score = (1.0 / len(em_match_list))
-        else:
-            score = 0.0
-    else:
-        best_match = None
-        highest_similarity = 0
-        for string in all_classes:
-            similarity = difflib.SequenceMatcher(None, string, prediction).ratio()
-            if similarity > highest_similarity:
-                highest_similarity = similarity
-                best_match = string
-        score = float(best_match == ground_truth)
-    return score
+    matches = [
+        class_name
+        for class_name in all_classes
+        if class_name in prediction
+        and not (class_name in ground_truth and class_name != ground_truth)
+    ]
+    if matches:
+        return 1.0 / len(matches) if ground_truth in matches else 0.0
+
+    best_match = max(
+        all_classes,
+        key=lambda class_name: difflib.SequenceMatcher(
+            None, class_name, prediction
+        ).ratio(),
+        default=None,
+    )
+    return float(best_match == ground_truth)
     
 def rouge_score(prediction, ground_truth, **kwargs):
     try:
