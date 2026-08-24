@@ -5,7 +5,6 @@ import torch
 import json
 from models.llama_cacheforge import LlamaForCausalLM_CacheForge
 from transformers import LlamaConfig, AutoTokenizer
-from datasets import load_dataset
 
 config = LlamaConfig.from_pretrained("meta-llama/Llama-3.1-8B-Instruct")
 config.k_bits = 2 # CacheForge currently support 2/4 K/V bits
@@ -13,7 +12,6 @@ config.v_bits = 2
 config.group_size = 32 
 config.residual_length = 32 # corresponding to the number of recent fp16 tokens
 config.use_flash = True # use flash-attention with CacheForge for long context inference
-CACHE_DIR = "/scratch/cached_model"
 
 model = LlamaForCausalLM_CacheForge.from_pretrained(
     pretrained_model_name_or_path="meta-llama/Llama-3.1-8B-Instruct",
