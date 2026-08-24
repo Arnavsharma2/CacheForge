@@ -45,6 +45,7 @@ def post_process(response, model_name):
         response = response.split("<eoa>")[0]
     return response
 
+@torch.inference_mode()
 def get_pred(model, tokenizer, data, max_length, max_gen, prompt_format, dataset, device, model_name):
     preds = []
     for json_obj in tqdm(data):
