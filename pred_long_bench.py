@@ -139,17 +139,18 @@ if __name__ == '__main__':
     model_args, data_args, training_args = process_args()
     # print(model_args, data_args, training_args)
     model_name = model_args.model_name_or_path.split("/")[-1]
+    normalized_model_path = model_args.model_name_or_path.lower()
     # dtype = torch.bfloat16 if training_args.bf16 else torch.float
     dtype = torch.float16
     
-    if 'llama' in model_args.model_name_or_path.lower() or 'longchat' in model_args.model_name_or_path.lower():
+    if 'llama' in normalized_model_path or 'longchat' in normalized_model_path:
         config = LlamaConfig.from_pretrained(model_args.model_name_or_path)
         tokenizer = AutoTokenizer.from_pretrained(model_args.model_name_or_path, 
                                             use_fast=False, 
                                             trust_remote_code=True, 
                                             tokenizer_type='llama')
                                             # model_max_length=training_args.model_max_length)
-    elif 'mistral' in model_args.model_name_or_path.lower():
+    elif 'mistral' in normalized_model_path:
         config = MistralConfig.from_pretrained(model_args.model_name_or_path)
         tokenizer = AutoTokenizer.from_pretrained(model_args.model_name_or_path, 
                                             use_fast=False, 
@@ -157,7 +158,7 @@ if __name__ == '__main__':
     else:
         raise NotImplementedError
     
-    if 'llama' in model_args.model_name_or_path.lower() or 'longchat' in model_args.model_name_or_path.lower():
+    if 'llama' in normalized_model_path or 'longchat' in normalized_model_path:
         if model_args.k_bits < 16 and model_args.v_bits < 16:
             from models.llama_cacheforge import LlamaForCausalLM_CacheForge
             config.k_bits = model_args.k_bits
@@ -185,7 +186,7 @@ if __name__ == '__main__':
                 device_map="auto",
             )
 
-    elif 'mistral' in model_args.model_name_or_path.lower():
+    elif 'mistral' in normalized_model_path:
         if model_args.k_bits < 16 and model_args.v_bits < 16:
             from models.mistral_cacheforge import MistralForCausalLM_CacheForge
             config.k_bits = model_args.k_bits
