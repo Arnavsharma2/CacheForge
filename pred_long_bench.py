@@ -52,19 +52,28 @@ def get_pred(model, tokenizer, data, max_length, max_gen, prompt_format, dataset
     for json_obj in tqdm(data):
         prompt = prompt_format.format(**json_obj)
         # truncate to fit max_length (we suggest truncate in the middle, since the left and right side may contain crucial instructions)
-        tokenized_prompt = tokenizer(prompt, truncation=False, return_tensors="pt").input_ids[0]
+        encoded_prompt = tokenizer(prompt, truncation=False, return_tensors="pt")
+        tokenized_prompt = encoded_prompt.input_ids[0]
+        prompt_changed = False
         # if "chatglm3" in model:
         #     tokenized_prompt = tokenizer(prompt, truncation=False, return_tensors="pt", add_special_tokens=False).input_ids[0]
         if len(tokenized_prompt) > max_length:
             half = int(max_length/2)
             prompt = tokenizer.decode(tokenized_prompt[:half], skip_special_tokens=True)+tokenizer.decode(tokenized_prompt[-half:], skip_special_tokens=True)
+            prompt_changed = True
         if dataset not in ["trec", "triviaqa", "samsum", "lsht", "lcc", "repobench-p"]: # chat models are better off without build prompts on these tasks
-            prompt = build_chat(tokenizer, prompt, model_name)
-        input = tokenizer(prompt, truncation=False, return_tensors="pt").to(device)
-        context_length = input.input_ids.shape[-1]
+            chat_prompt = build_chat(tokenizer, prompt, model_name)
+            prompt_changed = prompt_changed or chat_prompt != prompt
+            prompt = chat_prompt
+        inputs = (
+            tokenizer(prompt, truncation=False, return_tensors="pt")
+            if prompt_changed
+            else encoded_prompt
+        ).to(device)
+        context_length = inputs.input_ids.shape[-1]
         if dataset == "samsum": # prevent illegal output on samsum (model endlessly repeat "\nDialogue"), might be a prompting issue
             output = model.generate(
-                **input,
+                **inputs,
                 max_new_tokens=max_gen,
                 num_beams=1,
                 do_sample=False,
@@ -74,7 +83,7 @@ def get_pred(model, tokenizer, data, max_length, max_gen, prompt_format, dataset
             )[0]
         else:
             output = model.generate(
-                **input,
+                **inputs,
                 max_new_tokens=max_gen,
                 num_beams=1,
                 do_sample=False,
