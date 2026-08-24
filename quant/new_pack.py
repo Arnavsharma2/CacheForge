@@ -16,8 +16,7 @@ def quant_and_pack_kcache(k: torch.FloatTensor, group_size: int, bits: int):
 	# Quantize
 	max_int = 2 ** bits - 1
 	data = k.view(new_shape)
-	mn = torch.min(data, dim=-2, keepdim=True)[0]
-	mx = torch.max(data, dim=-2, keepdim=True)[0]
+	mn, mx = torch.aminmax(data, dim=-2, keepdim=True)
 	scale =  (mx - mn) / max_int
 	data = data - mn
 	data.div_(scale)
@@ -36,8 +35,7 @@ def quant_and_pack_vcache(v: torch.FloatTensor, group_size: int, bits: int):
 	# Quantize
 	max_int = 2 ** bits - 1
 	data = v.view(new_shape)
-	mn = torch.min(data, dim=-1, keepdim=True)[0]
-	mx = torch.max(data, dim=-1, keepdim=True)[0]
+	mn, mx = torch.aminmax(data, dim=-1, keepdim=True)
 	scale = (mx - mn) / max_int
 	data = data - mn
 	data.div_(scale)
