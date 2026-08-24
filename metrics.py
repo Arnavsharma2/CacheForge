@@ -13,12 +13,16 @@ from rouge import Rouge
 _EN_PUNCTUATION_TABLE = str.maketrans("", "", string.punctuation)
 _ZH_PUNCTUATION = "！？｡。＂＃＄％＆＇（）＊＋，－／：；＜＝＞＠［＼］＾＿｀｛｜｝～｟｠｢｣､、〃》「」『』【】〔〕〖〗〘〙〚〛〜〝〞〟〰〾〿–—‘’‛“”„‟…‧﹏."
 _ZH_PUNCTUATION_TABLE = str.maketrans("", "", string.punctuation + _ZH_PUNCTUATION)
+_ARTICLES_RE = re.compile(r"\b(a|an|the)\b")
+_NUMBERS_RE = re.compile(r"\d+")
+_RETRIEVAL_RE = re.compile(r"Paragraph (\d+)")
+_RETRIEVAL_ZH_RE = re.compile(r"段落(\d+)")
 
 def normalize_answer(s):
     """Lower text and remove punctuation, articles and extra whitespace."""
 
     def remove_articles(text):
-        return re.sub(r"\b(a|an|the)\b", " ", text)
+        return _ARTICLES_RE.sub(" ", text)
 
     def white_space_fix(text):
         return " ".join(text.split())
@@ -47,7 +51,7 @@ def normalize_zh_answer(s):
     return white_space_fix(remove_punc(lower(s)))
 
 def count_score(prediction, ground_truth, **kwargs):
-    numbers = re.findall(r"\d+", prediction)
+    numbers = _NUMBERS_RE.findall(prediction)
     right_num = 0
     for number in numbers:
         if str(number) == str(ground_truth):
@@ -56,10 +60,9 @@ def count_score(prediction, ground_truth, **kwargs):
     return float(final_score)
 
 def retrieval_score(prediction, ground_truth, **kwargs):
-    pattern = r'Paragraph (\d+)'
-    matches = re.findall(pattern, ground_truth)
+    matches = _RETRIEVAL_RE.findall(ground_truth)
     ground_truth_id = matches[0]
-    numbers = re.findall(r"\d+", prediction)
+    numbers = _NUMBERS_RE.findall(prediction)
     right_num = 0
     for number in numbers:
         if str(number) == str(ground_truth_id):
@@ -68,10 +71,9 @@ def retrieval_score(prediction, ground_truth, **kwargs):
     return float(final_score)
 
 def retrieval_zh_score(prediction, ground_truth, **kwargs):
-    pattern = r'段落(\d+)'
-    matches = re.findall(pattern, ground_truth)
+    matches = _RETRIEVAL_ZH_RE.findall(ground_truth)
     ground_truth_id = matches[0]
-    numbers = re.findall(r"\d+", prediction)
+    numbers = _NUMBERS_RE.findall(prediction)
     right_num = 0
     for number in numbers:
         if str(number) == str(ground_truth_id):
