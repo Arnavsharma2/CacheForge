@@ -17,6 +17,7 @@ _ARTICLES_RE = re.compile(r"\b(a|an|the)\b")
 _NUMBERS_RE = re.compile(r"\d+")
 _RETRIEVAL_RE = re.compile(r"Paragraph (\d+)")
 _RETRIEVAL_ZH_RE = re.compile(r"段落(\d+)")
+_ROUGE = Rouge()
 
 def normalize_answer(s):
     """Lower text and remove punctuation, articles and extra whitespace."""
@@ -116,9 +117,8 @@ def classification_score(prediction, ground_truth, **kwargs):
     return score
     
 def rouge_score(prediction, ground_truth, **kwargs):
-    rouge = Rouge()
     try:
-        scores = rouge.get_scores([prediction], [ground_truth], avg=True)
+        scores = _ROUGE.get_scores([prediction], [ground_truth], avg=True)
     except:
         return 0.0
     return scores["rouge-l"]["f"]
