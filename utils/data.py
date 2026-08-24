@@ -2,9 +2,7 @@ import numpy as np
 import torch
 import random
 from itertools import chain
-from torch.utils.data import Dataset
 from datasets import load_dataset
-from torch.utils.data import DataLoader
 
 class TextDataset(torch.utils.data.IterableDataset):
     def __init__(self, data, tokenizer, seqlen, col_key, cutoff=1000):
