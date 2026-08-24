@@ -49,12 +49,13 @@ def parse_args(args=None):
 
 def scorer_e(dataset, predictions, answers, lengths, all_classes):
     scores = {"0-4k": [], "4-8k": [], "8k+": []}
+    metric = dataset2metric[dataset]
     for (prediction, ground_truths, length) in zip(predictions, answers, lengths):
         score = 0.
         if dataset in _FIRST_LINE_DATASETS:
             prediction = prediction.lstrip('\n').split('\n')[0]
         for ground_truth in ground_truths:
-            score = max(score, dataset2metric[dataset](prediction, ground_truth, all_classes=all_classes))
+            score = max(score, metric(prediction, ground_truth, all_classes=all_classes))
         if length < 4000:
             scores["0-4k"].append(score)
         elif length < 8000:
@@ -67,12 +68,13 @@ def scorer_e(dataset, predictions, answers, lengths, all_classes):
 
 def scorer(dataset, predictions, answers, all_classes):
     total_score = 0.
+    metric = dataset2metric[dataset]
     for (prediction, ground_truths) in zip(predictions, answers):
         score = 0.
         if dataset in _FIRST_LINE_DATASETS:
             prediction = prediction.lstrip('\n').split('\n')[0]
         for ground_truth in ground_truths:
-            score = max(score, dataset2metric[dataset](prediction, ground_truth, all_classes=all_classes))
+            score = max(score, metric(prediction, ground_truth, all_classes=all_classes))
         total_score += score
     return round(100 * total_score / len(predictions), 2)
 
