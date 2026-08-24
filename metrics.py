@@ -20,35 +20,14 @@ _ROUGE = Rouge()
 
 def normalize_answer(s):
     """Lower text and remove punctuation, articles and extra whitespace."""
-
-    def remove_articles(text):
-        return _ARTICLES_RE.sub(" ", text)
-
-    def white_space_fix(text):
-        return " ".join(text.split())
-
-    def remove_punc(text):
-        return text.translate(_EN_PUNCTUATION_TABLE)
-
-    def lower(text):
-        return text.lower()
-
-    return white_space_fix(remove_articles(remove_punc(lower(s))))
+    normalized = s.lower().translate(_EN_PUNCTUATION_TABLE)
+    return " ".join(_ARTICLES_RE.sub(" ", normalized).split())
 
 
 def normalize_zh_answer(s):
     """Lower text and remove punctuation, extra whitespace."""
-
-    def white_space_fix(text):
-        return "".join(text.split())
-
-    def remove_punc(text):
-        return text.translate(_ZH_PUNCTUATION_TABLE)
-
-    def lower(text):
-        return text.lower()
-
-    return white_space_fix(remove_punc(lower(s)))
+    normalized = s.lower().translate(_ZH_PUNCTUATION_TABLE)
+    return "".join(normalized.split())
 
 def count_score(prediction, ground_truth, **kwargs):
     numbers = _NUMBERS_RE.findall(prediction)
