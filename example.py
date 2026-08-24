@@ -26,6 +26,7 @@ model = LlamaForCausalLM_CacheForge.from_pretrained(
     low_cpu_mem_usage=True,
     torch_dtype=torch.float16,
 ).cuda()
+model.eval()
 
 enc = AutoTokenizer.from_pretrained(
     'meta-llama/Llama-3.1-8B-Instruct', 
@@ -40,8 +41,9 @@ for i in range(5):
 prompt += "Question: John takes care of 10 dogs. Each dog takes .5 hours a day to walk and take care of their business. How many hours a week does he spend taking care of dogs?"
 inputs = enc(prompt, return_tensors="pt").input_ids.cuda()
 
-output = model.generate(inputs, max_new_tokens=96)
+with torch.inference_mode():
+    output = model.generate(inputs, max_new_tokens=96)
 config_str = f"# prompt tokens: {inputs.shape[1]}, K bit: {config.k_bits}, v_bits: {config.v_bits}, group_size: {config.group_size}, residual_length: {config.residual_length}"
 
 print(prompt + "\n" + "=" * 10 + f'\n{config_str}\n' + "=" * 10 + "\nCacheForge Output:")
-print(enc.decode(output[0].tolist()[inputs.shape[1]:], skip_special_tokens=True))
+print(enc.decode(output[0, inputs.shape[1]:], skip_special_tokens=True))
