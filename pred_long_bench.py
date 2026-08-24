@@ -17,6 +17,11 @@ _NO_CHAT_DATASETS = frozenset(
 )
 
 
+def load_json(path):
+    with open(path, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+
 # This is the customized building prompt for chat models
 def build_chat(tokenizer, prompt, model_name):
     # For results in KIVI paper (Llama, Llama-Chat, Mistral-7B-v0.1), we do not apply any special treatment to the prompt.
@@ -130,7 +135,7 @@ def seed_everything(seed):
 if __name__ == '__main__':
     seed_everything(42)
     # args = parse_args()
-    model2maxlen = json.load(open("config/model2maxlen.json", "r"))
+    model2maxlen = load_json("config/model2maxlen.json")
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     # model_name = args.model
 
@@ -229,8 +234,8 @@ if __name__ == '__main__':
     else:
         datasets = ["triviaqa", "qasper", "trec", "samsum", "lcc", "repobench-p", "qmsum", "multi_news"]
     # we design specific prompt format and max generation length for each task, feel free to modify them to optimize model output
-    dataset2prompt = json.load(open("config/dataset2prompt.json", "r"))
-    dataset2maxlen = json.load(open("config/dataset2maxlen.json", "r"))
+    dataset2prompt = load_json("config/dataset2prompt.json")
+    dataset2maxlen = load_json("config/dataset2maxlen.json")
     output_root = "pred_e" if data_args.e else "pred"
     run_name = (
         f"{model_name}_{max_length}_{model_args.k_bits}bits_"
