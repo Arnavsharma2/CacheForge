@@ -14,6 +14,8 @@ class TextDataset(torch.utils.data.IterableDataset):
         self.block_size = seqlen
         if cutoff is None:
             cutoff = len(data)
+        else:
+            cutoff = min(cutoff, len(data))
         texts = [data[i][col_key] for i in range(cutoff)]
         tokenized_datasets = self.tokenizer(texts)
         grouped_dataset = self.group_texts(tokenized_datasets)
