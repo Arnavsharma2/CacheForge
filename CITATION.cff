@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "CacheForge derives from KIVI; please cite the original ICML 2024 paper below."
+title: "CacheForge"
+type: software
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/Arnavsharma2/CacheForge"
+url: "https://github.com/Arnavsharma2/CacheForge"
+authors:
+  - family-names: Sharma
+    given-names: Arnav
+preferred-citation:
+  type: conference-paper
+  title: "KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache"
+  authors:
+    - family-names: Liu
+      given-names: Zirui
+    - family-names: Yuan
+      given-names: Jiayi
+    - family-names: Jin
+      given-names: Hongye
+    - family-names: Zhong
+      given-names: Shaochen
+    - family-names: Xu
+      given-names: Zhaozhuo
+    - family-names: Braverman
+      given-names: Vladimir
+    - family-names: Chen
+      given-names: Beidi
+    - family-names: Hu
+      given-names: Xia
+  collection-title: "Proceedings of the 41st International Conference on Machine Learning"
+  publisher:
+    name: PMLR
+  year: 2024
+  volume: 235
+  start: 32332
+  end: 32344
+  url: "https://proceedings.mlr.press/v235/liu24bz.html"
