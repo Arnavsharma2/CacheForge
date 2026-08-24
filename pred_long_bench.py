@@ -130,7 +130,6 @@ def seed_everything(seed):
 if __name__ == '__main__':
     seed_everything(42)
     # args = parse_args()
-    model2path = json.load(open("config/model2path.json", "r"))
     model2maxlen = json.load(open("config/model2maxlen.json", "r"))
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     # model_name = args.model
