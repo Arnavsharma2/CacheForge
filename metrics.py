@@ -53,33 +53,25 @@ def normalize_zh_answer(s):
 
 def count_score(prediction, ground_truth, **kwargs):
     numbers = _NUMBERS_RE.findall(prediction)
-    right_num = 0
-    for number in numbers:
-        if str(number) == str(ground_truth):
-            right_num += 1
-    final_score = 0.0 if len(numbers) == 0 else right_num / len(numbers)
+    target = str(ground_truth)
+    right_num = sum(number == target for number in numbers)
+    final_score = 0.0 if not numbers else right_num / len(numbers)
     return float(final_score)
 
 def retrieval_score(prediction, ground_truth, **kwargs):
     matches = _RETRIEVAL_RE.findall(ground_truth)
     ground_truth_id = matches[0]
     numbers = _NUMBERS_RE.findall(prediction)
-    right_num = 0
-    for number in numbers:
-        if str(number) == str(ground_truth_id):
-            right_num += 1
-    final_score = 0.0 if len(numbers) == 0 else right_num / len(numbers)
+    right_num = sum(number == ground_truth_id for number in numbers)
+    final_score = 0.0 if not numbers else right_num / len(numbers)
     return float(final_score)
 
 def retrieval_zh_score(prediction, ground_truth, **kwargs):
     matches = _RETRIEVAL_ZH_RE.findall(ground_truth)
     ground_truth_id = matches[0]
     numbers = _NUMBERS_RE.findall(prediction)
-    right_num = 0
-    for number in numbers:
-        if str(number) == str(ground_truth_id):
-            right_num += 1
-    final_score = 0.0 if len(numbers) == 0 else right_num / len(numbers)
+    right_num = sum(number == ground_truth_id for number in numbers)
+    final_score = 0.0 if not numbers else right_num / len(numbers)
     return float(final_score)
 
 def code_sim_score(prediction, ground_truth, **kwargs):
