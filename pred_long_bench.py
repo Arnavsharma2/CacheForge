@@ -12,6 +12,11 @@ from utils.process_args import process_args
 from transformers import LlamaConfig, MistralConfig, AutoTokenizer
 
 
+_NO_CHAT_DATASETS = frozenset(
+    {"trec", "triviaqa", "samsum", "lsht", "lcc", "repobench-p"}
+)
+
+
 # This is the customized building prompt for chat models
 def build_chat(tokenizer, prompt, model_name):
     # For results in KIVI paper (Llama, Llama-Chat, Mistral-7B-v0.1), we do not apply any special treatment to the prompt.
@@ -61,7 +66,7 @@ def get_pred(model, tokenizer, data, max_length, max_gen, prompt_format, dataset
             half = int(max_length/2)
             prompt = tokenizer.decode(tokenized_prompt[:half], skip_special_tokens=True)+tokenizer.decode(tokenized_prompt[-half:], skip_special_tokens=True)
             prompt_changed = True
-        if dataset not in ["trec", "triviaqa", "samsum", "lsht", "lcc", "repobench-p"]: # chat models are better off without build prompts on these tasks
+        if dataset not in _NO_CHAT_DATASETS: # chat models are better off without build prompts on these tasks
             chat_prompt = build_chat(tokenizer, prompt, model_name)
             prompt_changed = prompt_changed or chat_prompt != prompt
             prompt = chat_prompt
