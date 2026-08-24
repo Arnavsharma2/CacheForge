@@ -1,8 +1,7 @@
 import triton
 import triton.language as tl
-import random
-import numpy as np
 import torch
+from math import prod
 
 
 def quant_and_pack_kcache(k: torch.FloatTensor, group_size: int, bits: int):
@@ -197,7 +196,7 @@ def _minmax_along_last_dim(
 # 	scale, mn = scale.squeeze(-1), mn.squeeze(-1)
 # 	data = data.view(-1, T)
 # 	feat_per_int = 32 // bit
-# 	packshape = (np.prod(shape[:-1]), shape[-1] // feat_per_int,)
+# 	packshape = (prod(shape[:-1]), shape[-1] // feat_per_int,)
 # 	code = torch.zeros(*packshape, device=data.device, dtype=torch.int32)
 # 	if B <= 4:
 # 		BLOCK_SIZE_N = 32
@@ -239,7 +238,7 @@ def triton_quantize_and_pack_along_last_dim(data: torch.Tensor, group_size: int,
 	data = data.clamp_(0, 2 ** bit - 1).round_().to(torch.int32)
 	data = data.view(-1, T)
 	feat_per_int = 32 // bit
-	packshape = (np.prod(shape[:-1]), shape[-1] // feat_per_int,)
+	packshape = (prod(shape[:-1]), shape[-1] // feat_per_int,)
 	code = torch.zeros(*packshape, device=data.device, dtype=torch.int32)
 	grid = lambda meta: (triton.cdiv(data.shape[0], BLOCK_SIZE_N), data.shape[1] // feat_per_int,)
 	with torch.cuda.device(data.device):
