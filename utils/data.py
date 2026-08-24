@@ -1,6 +1,7 @@
 import numpy as np
 import torch
 import random
+from itertools import chain
 from torch.utils.data import Dataset
 from datasets import load_dataset
 from torch.utils.data import DataLoader
@@ -13,7 +14,8 @@ class TextDataset(torch.utils.data.IterableDataset):
         self.block_size = seqlen
         if cutoff is None:
             cutoff = len(data)
-        tokenized_datasets = [self.tokenizer(data[i][col_key]) for i in range(cutoff)]
+        texts = [data[i][col_key] for i in range(cutoff)]
+        tokenized_datasets = self.tokenizer(texts)
         grouped_dataset = self.group_texts(tokenized_datasets)
         self.input_ids = grouped_dataset["input_ids"]
         self.labels = grouped_dataset["labels"]
@@ -31,19 +33,10 @@ class TextDataset(torch.utils.data.IterableDataset):
         )
 
     def group_texts(self, examples):
-        # Concatenate all texts.
-        # Initialize an empty dictionary
-        concatenated_examples = {}
-
-        # Loop through the list of dictionaries
-        for d in examples:
-            # Loop through the keys in each dictionary
-            for key in d.keys():
-                # If the key is not already a key in the dict_of_lists, create a new list
-                if key not in concatenated_examples:
-                    concatenated_examples[key] = []
-                # Append the value to the list associated with the key in dict_of_lists
-                concatenated_examples[key].extend(d[key])
+        concatenated_examples = {
+            key: list(chain.from_iterable(values))
+            for key, values in examples.items()
+        }
         total_length = len(concatenated_examples["input_ids"])
         # We drop the small remainder, we could add padding if the model supported it instead of this drop, you can
         # customize this part to your needs.
