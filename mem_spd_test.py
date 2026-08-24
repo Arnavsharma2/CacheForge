@@ -1,6 +1,5 @@
 # LLaMA model with CacheForge
 import torch
-import os
 from models.llama_cacheforge import LlamaForCausalLM_CacheForge
 from transformers import LlamaConfig, AutoTokenizer
 import time
@@ -60,12 +59,12 @@ inputs = tokenizer(context, return_tensors="pt").to('cuda')
 input_ids = inputs['input_ids']
 print(f"bs: {batch_size}, seqlen: {input_ids.shape[1]}+{output_length}\nmodel:{model_name_or_path}")
 torch.cuda.reset_peak_memory_stats()
-with torch.no_grad():
+with torch.inference_mode():
     torch.cuda.synchronize()
-    st = time.time()
+    start = time.perf_counter()
     for i in range(num_repeats):
-        outputs = model.generate(**inputs, max_new_tokens=output_length)
+        model.generate(**inputs, max_new_tokens=output_length)
     torch.cuda.synchronize()
-    print(f'used time: {(time.time() - st) / num_repeats * 1000} ms')
+    print(f'used time: {(time.perf_counter() - start) / num_repeats * 1000} ms')
     used_mem = torch.cuda.max_memory_allocated()
     print(f'peak mem: {used_mem / 1024 ** 3} GB')
