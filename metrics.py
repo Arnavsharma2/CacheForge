@@ -9,6 +9,11 @@ from typing import List
 from collections import Counter
 from rouge import Rouge
 
+
+_EN_PUNCTUATION_TABLE = str.maketrans("", "", string.punctuation)
+_ZH_PUNCTUATION = "！？｡。＂＃＄％＆＇（）＊＋，－／：；＜＝＞＠［＼］＾＿｀｛｜｝～｟｠｢｣､、〃》「」『』【】〔〕〖〗〘〙〚〛〜〝〞〟〰〾〿–—‘’‛“”„‟…‧﹏."
+_ZH_PUNCTUATION_TABLE = str.maketrans("", "", string.punctuation + _ZH_PUNCTUATION)
+
 def normalize_answer(s):
     """Lower text and remove punctuation, articles and extra whitespace."""
 
@@ -19,8 +24,7 @@ def normalize_answer(s):
         return " ".join(text.split())
 
     def remove_punc(text):
-        exclude = set(string.punctuation)
-        return "".join(ch for ch in text if ch not in exclude)
+        return text.translate(_EN_PUNCTUATION_TABLE)
 
     def lower(text):
         return text.lower()
@@ -35,9 +39,7 @@ def normalize_zh_answer(s):
         return "".join(text.split())
 
     def remove_punc(text):
-        cn_punctuation = "！？｡。＂＃＄％＆＇（）＊＋，－／：；＜＝＞＠［＼］＾＿｀｛｜｝～｟｠｢｣､、〃》「」『』【】〔〕〖〗〘〙〚〛〜〝〞〟〰〾〿–—‘’‛“”„‟…‧﹏."
-        all_punctuation = set(string.punctuation + cn_punctuation)
-        return "".join(ch for ch in text if ch not in all_punctuation)
+        return text.translate(_ZH_PUNCTUATION_TABLE)
 
     def lower(text):
         return text.lower()
