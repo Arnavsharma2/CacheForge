@@ -52,8 +52,18 @@ def post_process(response, model_name):
     return response
 
 @torch.inference_mode()
-def get_pred(model, tokenizer, data, max_length, max_gen, prompt_format, dataset, device, model_name):
-    preds = []
+def write_predictions(
+    model,
+    tokenizer,
+    data,
+    max_length,
+    max_gen,
+    prompt_format,
+    dataset,
+    device,
+    model_name,
+    output_file,
+):
     for json_obj in tqdm(data):
         prompt = prompt_format.format(**json_obj)
         # truncate to fit max_length (we suggest truncate in the middle, since the left and right side may contain crucial instructions)
@@ -96,8 +106,17 @@ def get_pred(model, tokenizer, data, max_length, max_gen, prompt_format, dataset
             )[0]
         pred = tokenizer.decode(output[context_length:], skip_special_tokens=True)
         pred = post_process(pred, model_name)
-        preds.append({"pred": pred, "answers": json_obj["answers"], "all_classes": json_obj["all_classes"], "length": json_obj["length"]})
-    return preds
+        json.dump(
+            {
+                "pred": pred,
+                "answers": json_obj["answers"],
+                "all_classes": json_obj["all_classes"],
+                "length": json_obj["length"],
+            },
+            output_file,
+            ensure_ascii=False,
+        )
+        output_file.write("\n")
 
 def seed_everything(seed):
     torch.manual_seed(seed)
@@ -230,8 +249,16 @@ if __name__ == '__main__':
             out_path = f"pred/{model_name}_{max_length}_{model_args.k_bits}bits_group{model_args.group_size}_residual{model_args.residual_length}/{dataset}.jsonl"
         prompt_format = dataset2prompt[dataset]
         max_gen = dataset2maxlen[dataset]
-        preds = get_pred(model, tokenizer, data, max_length, max_gen, prompt_format, dataset, device, model_name)
         with open(out_path, "w", encoding="utf-8") as f:
-            for pred in preds:
-                json.dump(pred, f, ensure_ascii=False)
-                f.write('\n')
+            write_predictions(
+                model,
+                tokenizer,
+                data,
+                max_length,
+                max_gen,
+                prompt_format,
+                dataset,
+                device,
+                model_name,
+                f,
+            )
