@@ -88,6 +88,43 @@ def scorer(dataset, predictions, answers, all_classes):
         total_score += score
     return round(100 * total_score / len(predictions), 2)
 
+
+def score_file(dataset, path, extended=False):
+    metric = dataset2metric[dataset]
+    total_score = 0.0
+    count = 0
+    buckets = {"0-4k": [0.0, 0], "4-8k": [0.0, 0], "8k+": [0.0, 0]}
+
+    with open(path, "r", encoding="utf-8") as prediction_file:
+        for line in prediction_file:
+            if not line.strip():
+                continue
+            data = json.loads(line)
+            score = score_prediction(
+                dataset,
+                data["pred"],
+                data["answers"],
+                data["all_classes"],
+                metric,
+            )
+            if extended:
+                length = data["length"]
+                bucket = "0-4k" if length < 4000 else "4-8k" if length < 8000 else "8k+"
+                buckets[bucket][0] += score
+                buckets[bucket][1] += 1
+            else:
+                total_score += score
+                count += 1
+
+    if extended:
+        return {
+            bucket: round(100 * total / bucket_count, 2) if bucket_count else 0.0
+            for bucket, (total, bucket_count) in buckets.items()
+        }
+    if not count:
+        raise ValueError(f"No predictions found in {path}")
+    return round(100 * total_score / count, 2)
+
 if __name__ == '__main__':
     args = parse_args()
     scores = dict()
@@ -100,21 +137,10 @@ if __name__ == '__main__':
     for filename in all_files:
         if not filename.endswith("jsonl"):
             continue
-        predictions, answers, lengths = [], [], []
         dataset = filename.split('.')[0]
-        with open(f"{path}{filename}", "r", encoding="utf-8") as f:
-            for line in f:
-                data = json.loads(line)
-                predictions.append(data["pred"])
-                answers.append(data["answers"])
-                all_classes = data["all_classes"]
-                if "length" in data:
-                    lengths.append(data["length"])
-        if args.e:
-            score = scorer_e(dataset, predictions, answers, lengths, all_classes)
-        else:
-            score = scorer(dataset, predictions, answers, all_classes)
-        scores[dataset] = score
+        scores[dataset] = score_file(
+            dataset, os.path.join(path, filename), extended=args.e
+        )
     if args.e:
         out_path = f"pred_e/{args.model}/result.json"
     else:
