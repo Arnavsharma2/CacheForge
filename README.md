@@ -3,14 +3,6 @@
 An experimental toolkit for KV-cache compression in large-language-model
 inference.
 
-> **Origin and attribution:** CacheForge began as a source snapshot of
-> [jy-yuan/KIVI](https://github.com/jy-yuan/KIVI) at
-> [`876b4d2`](https://github.com/jy-yuan/KIVI/commit/876b4d2).
-> The KIVI implementation and research are credited to Zirui Liu, Jiayi Yuan,
-> Hongye Jin, Shaochen Zhong, Zhaozhuo Xu, Vladimir Braverman, Beidi Chen, and
-> Xia Hu. CacheForge is independently maintained and is not presented as an
-> official KIVI release. See [Citation](#citation) for the original paper.
-
 ## Project direction
 
 The current codebase ships an asymmetric low-bit quantization baseline for
@@ -23,8 +15,8 @@ CUDA extension, examples, and output labels use the CacheForge identity.
 
 CacheForge's initial baseline is a plug-and-play 2bit KV-cache quantization
 method that requires no fine-tuning. It quantizes the key cache per-channel and
-the value cache per-token. The performance claims below come from the original
-KIVI publication, not from separate CacheForge benchmarks: the authors report
+the value cache per-token. The performance claims below come from the upstream
+publication, not from separate CacheForge benchmarks: the authors report
 2.6 times lower peak memory usage, up to 4 times larger batches, and 2.35 to
 3.47 times higher throughput on their evaluated inference workloads.
 
@@ -119,12 +111,27 @@ bash scripts/long_test.sh {GPU_ID} {K_BITS} {V_BITS} {GROUP_LENGTH} {RESIDUAL_LE
 python eval_long_bench.py --model {MODEL} # MODEL is the dir name under pred/ Currently it support Llama family model and Mistral model.
 ```
 
-## Citation
+## Contributing
 
-CacheForge is derived from KIVI. If you use the inherited implementation or
-method, cite the original authors' ICML 2024 paper. GitHub's **Cite this
-repository** menu uses [`CITATION.cff`](./CITATION.cff) to return that paper as
-the preferred citation.
+Contributions that advance CacheForge beyond its initial baseline are welcome.
+
+## License
+
+CacheForge is distributed under the MIT License. The original copyright and
+license notice is preserved in [`LICENSE`](./LICENSE).
+
+## Credits and provenance
+
+CacheForge began as a source snapshot of
+[jy-yuan/KIVI](https://github.com/jy-yuan/KIVI) at
+[`876b4d2`](https://github.com/jy-yuan/KIVI/commit/876b4d2). The inherited
+implementation and research are credited to Zirui Liu, Jiayi Yuan, Hongye Jin,
+Shaochen Zhong, Zhaozhuo Xu, Vladimir Braverman, Beidi Chen, and Xia Hu.
+CacheForge is independently maintained and is not an official KIVI release.
+
+If you use the inherited implementation or method, cite the original authors'
+ICML 2024 paper. GitHub's **Cite this repository** menu uses
+[`CITATION.cff`](./CITATION.cff) to return that paper as the preferred citation.
 
 ```bibtex
 @InProceedings{pmlr-v235-liu24bz,
@@ -139,14 +146,3 @@ the preferred citation.
   url={https://proceedings.mlr.press/v235/liu24bz.html}
 }
 ```
-
-## Contributing
-
-Contributions that advance CacheForge beyond its initial KIVI baseline are
-welcome. For questions or issues specific to the original implementation,
-consult [jy-yuan/KIVI](https://github.com/jy-yuan/KIVI).
-
-## License
-
-CacheForge includes software derived from KIVI under the MIT License. The
-original copyright and license notice is preserved in [`LICENSE`](./LICENSE).
