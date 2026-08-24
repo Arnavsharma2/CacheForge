@@ -58,9 +58,10 @@ for _ in range(batch_size):
 inputs = tokenizer(context, return_tensors="pt").to('cuda')
 input_ids = inputs['input_ids']
 print(f"bs: {batch_size}, seqlen: {input_ids.shape[1]}+{output_length}\nmodel:{model_name_or_path}")
-torch.cuda.reset_peak_memory_stats()
 with torch.inference_mode():
+    model.generate(**inputs, max_new_tokens=min(8, output_length))
     torch.cuda.synchronize()
+    torch.cuda.reset_peak_memory_stats()
     start = time.perf_counter()
     for i in range(num_repeats):
         model.generate(**inputs, max_new_tokens=output_length)
