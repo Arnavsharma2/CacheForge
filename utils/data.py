@@ -17,10 +17,6 @@ class TextDataset(torch.utils.data.IterableDataset):
         grouped_dataset = self.group_texts(tokenized_datasets)
         self.input_ids = grouped_dataset["input_ids"]
         self.labels = grouped_dataset["labels"]
-        self.data = [
-            dict(input_ids=self.input_ids[i], labels=self.labels[i])
-            for i in range(len(self.input_ids))
-        ]
 
     def __len__(self):
         return len(self.input_ids)
@@ -29,7 +25,10 @@ class TextDataset(torch.utils.data.IterableDataset):
         return dict(input_ids=self.input_ids[i], labels=self.labels[i])
 
     def __iter__(self):
-        return iter(self.data)
+        return (
+            {"input_ids": input_ids, "labels": labels}
+            for input_ids, labels in zip(self.input_ids, self.labels)
+        )
 
     def group_texts(self, examples):
         # Concatenate all texts.
