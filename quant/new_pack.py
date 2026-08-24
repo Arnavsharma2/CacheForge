@@ -17,7 +17,7 @@ def quant_and_pack_kcache(k: torch.FloatTensor, group_size: int, bits: int):
 	max_int = 2 ** bits - 1
 	data = k.view(new_shape)
 	mn, mx = torch.aminmax(data, dim=-2, keepdim=True)
-	scale =  (mx - mn) / max_int
+	scale = (mx - mn).div_(max_int).clamp_min_(torch.finfo(data.dtype).eps)
 	data = data - mn
 	data.div_(scale)
 	data = data.clamp_(0, max_int).round_().to(torch.int32)
@@ -36,7 +36,7 @@ def quant_and_pack_vcache(v: torch.FloatTensor, group_size: int, bits: int):
 	max_int = 2 ** bits - 1
 	data = v.view(new_shape)
 	mn, mx = torch.aminmax(data, dim=-1, keepdim=True)
-	scale = (mx - mn) / max_int
+	scale = (mx - mn).div_(max_int).clamp_min_(torch.finfo(data.dtype).eps)
 	data = data - mn
 	data.div_(scale)
 	data = data.clamp_(0, max_int).round_().to(torch.int32)
@@ -233,7 +233,7 @@ def triton_quantize_and_pack_along_last_dim(data: torch.Tensor, group_size: int,
 							 BLOCK_SIZE_N=BLOCK_SIZE_N, num_warps=8) 
 	# mn = torch.min(data, dim=-1, keepdim=True)[0].squeeze(-1)
 	# mx = torch.max(data, dim=-1, keepdim=True)[0].squeeze(-1)
-	scale = (mx - mn) / (2 ** bit - 1)
+	scale = (mx - mn).div_(2 ** bit - 1).clamp_min_(torch.finfo(data.dtype).eps)
 	data = data - mn.unsqueeze(-1)
 	data.div_(scale.unsqueeze(-1))
 	data = data.clamp_(0, 2 ** bit - 1).round_().to(torch.int32)
