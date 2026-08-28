@@ -120,18 +120,7 @@ Contributions that advance CacheForge beyond its initial baseline are welcome.
 CacheForge is distributed under the MIT License. The original copyright and
 license notice is preserved in [`LICENSE`](./LICENSE).
 
-## Credits and provenance
-
-CacheForge began as a source snapshot of
-[jy-yuan/KIVI](https://github.com/jy-yuan/KIVI) at
-[`876b4d2`](https://github.com/jy-yuan/KIVI/commit/876b4d2). The inherited
-implementation and research are credited to Zirui Liu, Jiayi Yuan, Hongye Jin,
-Shaochen Zhong, Zhaozhuo Xu, Vladimir Braverman, Beidi Chen, and Xia Hu.
-CacheForge is independently maintained and is not an official KIVI release.
-
-If you use the inherited implementation or method, cite the original authors'
-ICML 2024 paper. GitHub's **Cite this repository** menu uses
-[`CITATION.cff`](./CITATION.cff) to return that paper as the preferred citation.
+## Credits
 
 ```bibtex
 @InProceedings{pmlr-v235-liu24bz,
