@@ -1,24 +1,28 @@
 # CacheForge
 
-An experimental toolkit for KV-cache compression in large-language-model
-inference.
+Experiments with low-bit KV-cache quantization for Llama and Mistral inference,
+built on the [KIVI implementation](https://github.com/jy-yuan/KIVI).
 
-## Project direction
+[Setup](#using-cacheforge) · [Quantization code](quant/new_pack.py) · [LongBench workflow](docs/long_bench.md) · [Upstream paper](https://proceedings.mlr.press/v235/liu24bz.html)
 
-The current codebase ships an asymmetric low-bit quantization baseline for
-Llama and Mistral models. CacheForge is intended to grow into a broader
-experimentation surface for KV-cache compression methods, reproducible
-configurations, and inference benchmarks. Public modules, model wrappers, the
-CUDA extension, examples, and output labels use the CacheForge identity.
+## Contribution scope
 
-## Overview
+KIVI supplies the asymmetric quantization method, model integrations, and baseline
+CUDA kernels. This independently maintained derivative includes focused changes to:
 
-CacheForge's initial baseline is a plug-and-play 2bit KV-cache quantization
-method that requires no fine-tuning. It quantizes the key cache per-channel and
-the value cache per-token. The performance claims below come from the upstream
-publication, not from separate CacheForge benchmarks: the authors report
-2.6 times lower peak memory usage, up to 4 times larger batches, and 2.35 to
-3.47 times higher throughput on their evaluated inference workloads.
+- Combine min/max reductions and build quantization scales in place.
+- Keep Triton outputs and launches on the input tensor's device.
+- Simplify packing allocations and evaluation/answer-normalization utilities.
+
+The current project is an experimental baseline. These code changes are visible in
+[the commit history](https://github.com/Arnavsharma2/CacheForge/commits/main/);
+independent end-to-end speed or quality gains have not been established here.
+
+## How it works
+
+The inherited method quantizes keys per channel and values per token, retaining
+recent tokens at higher precision. Llama and Mistral examples support 2- and 4-bit
+KV-cache settings without fine-tuning.
 
 Inherited quantization scheme: key cache per-channel and value cache per-token.
 <p align="center">
@@ -43,7 +47,7 @@ pip install --upgrade pip  # enable PEP 660 support
 pip install -e .
 ```
 
-Then install our CUDA implementation:
+Then install the inherited CUDA extension:
 
 ```bash
 cd quant && pip install -e .
@@ -56,16 +60,15 @@ Load a model with CacheForge (for example, Llama-2-7b):
 ```python
 # LLaMA model with CacheForge
 import torch
-import os
 from models.llama_cacheforge import LlamaForCausalLM_CacheForge
 from transformers import LlamaConfig, AutoTokenizer
 config = LlamaConfig.from_pretrained("meta-llama/Llama-2-7b-hf")
 
-config.k_bits = K_BITS # current support 2/4 bit for KV Cache
-config.v_bits = V_BITS # current support 2/4 bit for KV Cache
-config.group_size = GROUP_SIZE
-config.residual_length = RESIDUAL_LENGTH # the number of recent fp16 tokens
-CACHE_DIR = PATH_TO_YOUR_SAVE_DIR
+config.k_bits = 2
+config.v_bits = 2
+config.group_size = 32
+config.residual_length = 128  # number of recent fp16 tokens
+CACHE_DIR = "./model-cache"
 
 model = LlamaForCausalLM_CacheForge.from_pretrained(
     pretrained_model_name_or_path='meta-llama/Llama-2-7b-hf',
@@ -120,7 +123,17 @@ Contributions that advance CacheForge beyond its initial baseline are welcome.
 CacheForge is distributed under the MIT License. The original copyright and
 license notice is preserved in [`LICENSE`](./LICENSE).
 
-## Credits
+## Credits and provenance
+
+CacheForge began from [jy-yuan/KIVI at `876b4d2`](https://github.com/jy-yuan/KIVI/commit/876b4d2).
+The inherited implementation and research are credited to Zirui Liu, Jiayi Yuan,
+Hongye Jin, Shaochen Zhong, Zhaozhuo Xu, Vladimir Braverman, Beidi Chen, and Xia Hu.
+CacheForge is not an official KIVI release.
+
+The published 2.6× lower peak memory, up to 4× larger batches, and 2.35–3.47×
+throughput figures are **upstream KIVI results**, not CacheForge benchmark results.
+See the original paper and [inherited LongBench reference](docs/long_bench.md)
+for their evaluation context. If you use the method or implementation, cite KIVI:
 
 ```bibtex
 @InProceedings{pmlr-v235-liu24bz,
